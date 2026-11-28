@@ -1,0 +1,22 @@
+{
+  "name": "bookswap",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "sass": "sass --load-path=node_modules --silence-deprecation=import --quiet-deps scss/custom.scss public/css/custom.css",
+    "sass:watch": "sass --watch --load-path=node_modules --silence-deprecation=import --quiet-deps scss/custom.scss public/css/custom.css"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/poppins": "^5.3.0",
+    "bootstrap": "^5.3.9",
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "sass": "^1.108.2"
+  }
+}
