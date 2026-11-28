@@ -40,6 +40,16 @@ const books = [
 
 function displayBooks(bookList) {
     const grid = document.querySelector('.books-grid');
+    grid.replaceChildren();
+
+    if (bookList.length === 0) {
+        const message = document.createElement('p');
+        message.className = 'col-12 py-4 text-center text-secondary';
+        message.setAttribute('role', 'status');
+        message.textContent = 'Aucun livre ne correspond à votre recherche.';
+        grid.appendChild(message);
+        return;
+    }
 
     bookList.forEach(book => {
         // Colonne Bootstrap (c'est elle qui gère la largeur)
@@ -63,6 +73,28 @@ function displayBooks(bookList) {
 }
 
 displayBooks(books);
+
+function normalizeSearchText(text) {
+    return text
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+}
+
+const searchForm = document.querySelector('form[role="search"]');
+const searchInput = document.querySelector('#search');
+
+searchForm.addEventListener('submit', event => {
+    event.preventDefault();
+
+    const query = normalizeSearchText(searchInput.value);
+    const matchingBooks = books.filter(book =>
+        normalizeSearchText(`${book.title} ${book.author}`).includes(query)
+    );
+
+    displayBooks(matchingBooks);
+});
 
 // Enveloppe la géolocalisation (basée sur des callbacks) dans une Promise
 function getPosition() {
