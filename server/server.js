@@ -19,7 +19,21 @@ app.post('/api/books', upload.single('cover'), (req, res) => {
   console.log('Livre reçu :', { title, author, condition, year, description });
   console.log('Photo reçue :', req.file ? `${req.file.size} octets` : 'aucune');
 
-  res.json({ status: 'Success' });
+  // L'image reste en mémoire : on la renvoie en data URL pour l'afficher
+  const image = req.file
+    ? `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`
+    : 'https://placehold.co/200x300?text=Sans+photo';
+
+  res.json({
+    status: 'Success',
+    book: {
+      id: Date.now(),
+      title,
+      author,
+      description: description || 'Aucune description.',
+      image,
+    },
+  });
 });
 
 app.use((err, req, res, next) => {

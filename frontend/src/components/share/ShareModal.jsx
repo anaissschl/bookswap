@@ -31,7 +31,7 @@ function ShareModal({ show, onClose, onSuccess }) {
       const result = await response.json();
 
       if (response.ok && result.status === 'Success') {
-        onSuccess();
+        onSuccess(result.book);
         onClose(); // fermeture uniquement en cas de succès
       } else {
         setError("Le serveur a refusé l'envoi. Réessayez.");

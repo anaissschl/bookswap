@@ -11,13 +11,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@fontsource/poppins": "^5.3.0",
-    "bootstrap": "^5.3.9",
     "create-vite": "^9.4.0",
     "express": "^5.3.0",
     "multer": "^2.5.0"
-  },
-  "devDependencies": {
-    "sass": "^1.108.2"
   }
 }

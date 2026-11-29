@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import books from './data/books';
+import initialBooks from './data/books';
 import { normalizeSearchText } from './utils/text';
 import Navbar from './components/layout/Navbar';
 import BookGrid from './components/books/BookGrid';
@@ -7,6 +7,7 @@ import ShareButton from './components/share/ShareButton';
 import ShareModal from './components/share/ShareModal';
 
 function App() {
+  const [books, setBooks] = useState(initialBooks);
   const [query, setQuery] = useState('');
   const [showShare, setShowShare] = useState(false);
   const [message, setMessage] = useState('');
@@ -15,6 +16,11 @@ function App() {
   const filteredBooks = books.filter((book) =>
     normalizeSearchText(`${book.title} ${book.author}`).includes(normalizedQuery)
   );
+
+  const handleBookShared = (newBook) => {
+    setBooks((current) => [newBook, ...current]); // en tête de liste
+    setMessage('Livre partagé avec succès !');
+  };
 
   return (
     <>
@@ -26,9 +32,7 @@ function App() {
           <ShareButton onClick={() => setShowShare(true)} />
         </div>
 
-        {message && (
-          <p className="text-success" role="status">{message}</p>
-        )}
+        {message && <p className="text-success" role="status">{message}</p>}
 
         <BookGrid books={filteredBooks} />
       </main>
@@ -36,7 +40,7 @@ function App() {
       <ShareModal
         show={showShare}
         onClose={() => setShowShare(false)}
-        onSuccess={() => setMessage('Livre partagé avec succès !')}
+        onSuccess={handleBookShared}
       />
     </>
   );
