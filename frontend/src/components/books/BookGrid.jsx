@@ -1,20 +1,19 @@
-import { Row, Col } from 'react-bootstrap';
 import BookCard from './BookCard';
 import EmptyResults from './EmptyResults';
 
 function BookGrid({ books }) {
   return (
-    <Row xs={1} md={2} lg={3} className="g-4 books-grid">
+    <div className="row g-4">
       {books.length === 0 ? (
         <EmptyResults />
       ) : (
         books.map((book) => (
-          <Col key={book.id}>
+          <div key={book.id} className="col-12 col-md-6 col-lg-4">
             <BookCard book={book} />
-          </Col>
+          </div>
         ))
       )}
-    </Row>
+    </div>
   );
 }
 

@@ -1,20 +1,17 @@
-import { Card } from 'react-bootstrap';
-
 function BookCard({ book }) {
   return (
-    <Card className="book-card h-100 shadow-sm">
-      <Card.Img
-        variant="top"
+    <article className="card book-card h-100 overflow-hidden rounded-3 border bg-white shadow-sm">
+      <img
+        className="card-img-top object-fit-cover"
         src={book.image}
         alt={book.title}
-        style={{ height: '200px', objectFit: 'cover' }}
       />
-      <Card.Body>
-        <Card.Title as="h3" className="h5">{book.title}</Card.Title>
-        <Card.Text className="author fst-italic">{book.author}</Card.Text>
-        <Card.Text className="description">{book.description}</Card.Text>
-      </Card.Body>
-    </Card>
+      <div className="card-body">
+        <h3 className="card-title h5">{book.title}</h3>
+        <p className="card-text fst-italic text-secondary">{book.author}</p>
+        <p className="card-text description">{book.description}</p>
+      </div>
+    </article>
   );
 }
 
