@@ -1,24 +1,22 @@
-import { Button, Alert } from 'react-bootstrap';
-
-function CameraCapture({ camera }) {
+function CameraCapture({ camera, disabled }) {
   const { videoRef, canvasRef, isOpen, hasPhoto, error, open, capture } = camera;
 
   return (
     <div>
       <p className="form-label mb-2">Photo de la couverture</p>
 
-      {error && <Alert variant="danger">{error}</Alert>}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
       <div className="d-flex flex-wrap gap-2">
         {!isOpen && (
-          <Button variant="outline-secondary" onClick={open}>
+          <button className="btn btn-outline-secondary" type="button" onClick={open} disabled={disabled}>
             📷 {hasPhoto ? 'Reprendre la photo' : 'Prendre une photo'}
-          </Button>
+          </button>
         )}
         {isOpen && (
-          <Button variant="success" onClick={capture}>
+          <button className="btn btn-success" type="button" onClick={capture} disabled={disabled}>
             📸 Capturer
-          </Button>
+          </button>
         )}
       </div>
 
@@ -28,13 +26,11 @@ function CameraCapture({ camera }) {
           autoPlay
           playsInline
           muted
-          className={`rounded ${isOpen ? '' : 'd-none'}`}
-          style={{ width: '100%', maxHeight: '50vh', objectFit: 'contain', background: '#000' }}
+          className={`w-100 mh-camera rounded object-fit-contain bg-black ${isOpen ? '' : 'd-none'}`}
         />
         <canvas
           ref={canvasRef}
-          className={`rounded border ${hasPhoto && !isOpen ? '' : 'd-none'}`}
-          style={{ width: '100%', height: 'auto', maxHeight: '50vh', objectFit: 'contain' }}
+          className={`w-100 h-auto mh-camera rounded border object-fit-contain ${hasPhoto && !isOpen ? '' : 'd-none'}`}
         />
       </div>
     </div>

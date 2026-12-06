@@ -1,27 +1,36 @@
-import { Navbar as BsNavbar, Container, Nav } from 'react-bootstrap';
 import SearchBar from './SearchBar';
 import LocationItem from './LocationItem';
 
 function Navbar({ query, onQueryChange }) {
   return (
-    <BsNavbar expand="md" bg="dark" data-bs-theme="dark">
-      <Container fluid>
-        <BsNavbar.Brand href="#">📚 BookSwap</BsNavbar.Brand>
-        <BsNavbar.Toggle aria-controls="menu" aria-label="Afficher le menu" />
+    <nav className="navbar navbar-expand-md bg-dark shadow-nav" data-bs-theme="dark" aria-label="Navigation principale">
+      <div className="container-fluid">
+        <a className="navbar-brand fw-bold" href="#">📚 BookSwap</a>
+        <button
+          className="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#menu"
+          aria-controls="menu"
+          aria-expanded="false"
+          aria-label="Menu principal"
+        >
+          <span className="navbar-toggler-icon" />
+        </button>
 
-        <BsNavbar.Collapse id="menu">
+        <div className="collapse navbar-collapse" id="menu">
           <SearchBar query={query} onQueryChange={onQueryChange} />
 
-          <Nav className="ms-md-auto">
-            <Nav.Link href="#">Accueil</Nav.Link>
-            <Nav.Link href="#">Mes livres</Nav.Link>
-            <Nav.Link href="#">Messages</Nav.Link>
-            <Nav.Link href="#">Profil</Nav.Link>
+          <ul className="navbar-nav ms-md-auto flex-md-wrap">
+            <li className="nav-item"><a className="nav-link" href="#">Accueil</a></li>
+            <li className="nav-item"><a className="nav-link" href="#">Mes livres</a></li>
+            <li className="nav-item"><a className="nav-link" href="#">Messages</a></li>
+            <li className="nav-item"><a className="nav-link" href="#">Profil</a></li>
             <LocationItem />
-          </Nav>
-        </BsNavbar.Collapse>
-      </Container>
-    </BsNavbar>
+          </ul>
+        </div>
+      </div>
+    </nav>
   );
 }
 

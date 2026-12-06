@@ -4,14 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "sass": "sass --load-path=node_modules --silence-deprecation=import --quiet-deps scss/custom.scss public/css/custom.css",
-    "sass:watch": "sass --watch --load-path=node_modules --silence-deprecation=import --quiet-deps scss/custom.scss public/css/custom.css"
+    "start": "node server/server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "create-vite": "^9.4.0",
     "express": "^5.3.0",
     "multer": "^2.5.0"
   }

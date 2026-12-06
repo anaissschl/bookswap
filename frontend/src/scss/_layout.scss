@@ -1,0 +1,9 @@
+.navbar-brand {
+  letter-spacing: $brand-letter-spacing;
+}
+
+.navbar-search {
+  @include media-breakpoint-up(md) {
+    max-width: $navbar-search-width;
+  }
+}

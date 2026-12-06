@@ -1,0 +1,29 @@
+.book-card {
+  .card-img-top {
+    height: $cover-height;
+  }
+
+  .card-title {
+    line-height: $card-title-line-height;
+  }
+
+  @include transition(transform $hover-transition-duration ease, box-shadow $hover-transition-duration ease);
+}
+
+.btn-primary,
+.btn-warning {
+  &:enabled:not(:focus-visible) {
+    box-shadow: $action-shadow;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn:hover {
+    transform: translateY($button-hover-offset);
+  }
+
+  .book-card:hover {
+    --#{$prefix}box-shadow-sm: #{$card-hover-shadow};
+    transform: translateY($card-hover-offset);
+  }
+}

@@ -9,7 +9,6 @@ import ShareModal from './components/share/ShareModal';
 function App() {
   const [books, setBooks] = useState(initialBooks);
   const [query, setQuery] = useState('');
-  const [showShare, setShowShare] = useState(false);
   const [message, setMessage] = useState('');
 
   const normalizedQuery = normalizeSearchText(query);
@@ -28,8 +27,8 @@ function App() {
 
       <main className="container py-4">
         <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-          <h2 className="mb-0">Livres disponibles à l'échange</h2>
-          <ShareButton onClick={() => setShowShare(true)} />
+          <h1 className="h2 mb-0">Livres disponibles à l'échange</h1>
+          <ShareButton />
         </div>
 
         {message && <p className="text-success" role="status">{message}</p>}
@@ -37,11 +36,7 @@ function App() {
         <BookGrid books={filteredBooks} />
       </main>
 
-      <ShareModal
-        show={showShare}
-        onClose={() => setShowShare(false)}
-        onSuccess={handleBookShared}
-      />
+      <ShareModal onSuccess={handleBookShared} />
     </>
   );
 }

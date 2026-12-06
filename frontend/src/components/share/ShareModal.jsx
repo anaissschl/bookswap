@@ -1,38 +1,62 @@
-import { useState } from 'react';
-import { Modal, Form, Button, Row, Col, Alert } from 'react-bootstrap';
+import { useEffect, useRef, useState } from 'react';
+import Modal from 'bootstrap/js/dist/modal';
 import useCamera from '../../hooks/useCamera';
 import CameraCapture from './CameraCapture';
 
-function ShareModal({ show, onClose, onSuccess }) {
+function saveCover(canvas) {
+  localStorage.setItem('lastCoverPhoto', canvas.toDataURL('image/jpeg', 0.7));
+}
+
+function ShareModal({ onSuccess }) {
+  const dialogRef = useRef(null);
+  const formRef = useRef(null);
+  const titleRef = useRef(null);
+  const submittingRef = useRef(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const camera = useCamera({
-  onCapture: (canvas) => localStorage.setItem('lastCoverPhoto', canvas.toDataURL('image/jpeg', 0.7)),
-});
+  const camera = useCamera({ onCapture: saveCover });
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const focusTitle = () => titleRef.current.focus();
+    const preventClosingDuringSubmit = (event) => {
+      if (submittingRef.current) event.preventDefault();
+    };
+    const resetForm = () => {
+      formRef.current.reset();
+      setError('');
+    };
+
+    dialog.addEventListener('shown.bs.modal', focusTitle);
+    dialog.addEventListener('hide.bs.modal', preventClosingDuringSubmit);
+    dialog.addEventListener('hidden.bs.modal', resetForm);
+    return () => {
+      dialog.removeEventListener('shown.bs.modal', focusTitle);
+      dialog.removeEventListener('hide.bs.modal', preventClosingDuringSubmit);
+      dialog.removeEventListener('hidden.bs.modal', resetForm);
+    };
+  }, []);
 
   const handleSubmit = async (event) => {
-    event.preventDefault(); // pas de rechargement de la page
+    event.preventDefault();
+    if (submittingRef.current) return;
+
+    submittingRef.current = true;
     setSubmitting(true);
     setError('');
-
-    // FormData : tous les champs ayant un attribut "name"
-    const formData = new FormData(event.currentTarget);
-    // Ajouter l'image du canevas, si une photo a été prise
-    const blob = await camera.getBlob();
-    if (blob) {
-    formData.append('cover', blob, 'cover.jpg');
-    }
+    let shouldClose = false;
 
     try {
-      const response = await fetch('/api/books', {
-        method: 'POST',
-        body: formData, // pas de Content-Type : le navigateur le gère
-      });
+      const formData = new FormData(event.currentTarget);
+      const blob = await camera.getBlob();
+      if (blob) formData.append('cover', blob, 'cover.jpg');
+
+      const response = await fetch('/api/books', { method: 'POST', body: formData });
       const result = await response.json();
 
       if (response.ok && result.status === 'Success') {
         onSuccess(result.book);
-        onClose(); // fermeture uniquement en cas de succès
+        shouldClose = true;
       } else {
         setError("Le serveur a refusé l'envoi. Réessayez.");
       }
@@ -40,75 +64,69 @@ function ShareModal({ show, onClose, onSuccess }) {
       console.error(err);
       setError('Serveur injoignable. Le formulaire reste ouvert.');
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
+      if (shouldClose) Modal.getInstance(dialogRef.current)?.hide();
     }
   };
 
   return (
-    <Modal show={show} onHide={onClose} size="lg">
-      <Form onSubmit={handleSubmit}>
-        <Modal.Header closeButton>
-          <Modal.Title as="h3" className="h5">Partager un livre</Modal.Title>
-        </Modal.Header>
+    <div className="modal fade" ref={dialogRef} id="share-modal" tabIndex={-1} aria-labelledby="share-modal-title" aria-hidden="true">
+      <div className="modal-dialog modal-lg">
+        <form className="modal-content overflow-hidden shadow-dialog" ref={formRef} onSubmit={handleSubmit}>
+          <div className="modal-header">
+            <h2 className="modal-title h5" id="share-modal-title">Partager un livre</h2>
+            <button className="btn-close" type="button" data-bs-dismiss="modal" aria-label="Fermer" disabled={submitting} />
+          </div>
 
-        <Modal.Body>
-          {error && <Alert variant="danger">{error}</Alert>}
+          <div className="modal-body">
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-          <Row className="g-3">
-            <Col xs={12} md={6}>
-              <Form.Group controlId="title">
-                <Form.Label>Titre</Form.Label>
-                <Form.Control type="text" name="title" required />
-              </Form.Group>
-            </Col>
+            <div className="row g-3">
+              <div className="col-12 col-md-6">
+                <label className="form-label" htmlFor="title">Titre</label>
+                <input className="form-control" ref={titleRef} id="title" type="text" name="title" required />
+              </div>
 
-            <Col xs={12} md={6}>
-              <Form.Group controlId="author">
-                <Form.Label>Auteur</Form.Label>
-                <Form.Control type="text" name="author" required />
-              </Form.Group>
-            </Col>
+              <div className="col-12 col-md-6">
+                <label className="form-label" htmlFor="author">Auteur</label>
+                <input className="form-control" id="author" type="text" name="author" required />
+              </div>
 
-            <Col xs={12} md={6}>
-              <Form.Group controlId="condition">
-                <Form.Label>État du livre</Form.Label>
-                <Form.Select name="condition" defaultValue="bon">
+              <div className="col-12 col-md-6">
+                <label className="form-label" htmlFor="condition">État du livre</label>
+                <select className="form-select" id="condition" name="condition" defaultValue="bon">
                   <option value="neuf">Comme neuf</option>
                   <option value="bon">Bon état</option>
                   <option value="use">Usé</option>
-                </Form.Select>
-              </Form.Group>
-            </Col>
+                </select>
+              </div>
 
-            <Col xs={12} md={6}>
-              <Form.Group controlId="year">
-                <Form.Label>Année de publication</Form.Label>
-                <Form.Control type="number" name="year" min="1000" max="2100" />
-              </Form.Group>
-            </Col>
+              <div className="col-12 col-md-6">
+                <label className="form-label" htmlFor="year">Année de publication</label>
+                <input className="form-control" id="year" type="number" name="year" min="1000" max="2100" />
+              </div>
 
-            <Col xs={12}>
-              <Form.Group controlId="description">
-                <Form.Label>Description</Form.Label>
-                <Form.Control as="textarea" name="description" rows={3} />
-              </Form.Group>
-            </Col>
-            <Col xs={12}>
-                <CameraCapture camera={camera} />
-            </Col>
-          </Row>
-        </Modal.Body>
+              <div className="col-12">
+                <label className="form-label" htmlFor="description">Description</label>
+                <textarea className="form-control" id="description" name="description" rows={3} />
+              </div>
 
-        <Modal.Footer>
-          <Button variant="secondary" onClick={onClose} disabled={submitting}>
-            Annuler
-          </Button>
-          <Button variant="primary" type="submit" disabled={submitting}>
-            {submitting ? 'Envoi…' : 'Partager'}
-          </Button>
-        </Modal.Footer>
-      </Form>
-    </Modal>
+              <div className="col-12">
+                <CameraCapture camera={camera} disabled={submitting} />
+              </div>
+            </div>
+          </div>
+
+          <div className="modal-footer">
+            <button className="btn btn-secondary" type="button" data-bs-dismiss="modal" disabled={submitting}>Annuler</button>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting ? 'Envoi…' : 'Partager'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 }
 
