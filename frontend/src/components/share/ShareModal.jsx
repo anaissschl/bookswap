@@ -11,44 +11,61 @@ function ShareModal({ onSuccess }) {
   const dialogRef = useRef(null);
   const formRef = useRef(null);
   const titleRef = useRef(null);
+  const sessionRef = useRef(null);
   const submittingRef = useRef(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const camera = useCamera({ onCapture: saveCover });
+  const { stop, reset } = camera;
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    const focusTitle = () => titleRef.current.focus();
-    const preventClosingDuringSubmit = (event) => {
-      if (submittingRef.current) event.preventDefault();
+    const handleShown = () => {
+      // Associe les réponses d'envoi à cette ouverture de la modale.
+      sessionRef.current = {};
+      titleRef.current.focus();
+    };
+    const handleHide = () => {
+      sessionRef.current = null;
+      stop();
     };
     const resetForm = () => {
       formRef.current.reset();
+      reset();
       setError('');
     };
 
-    dialog.addEventListener('shown.bs.modal', focusTitle);
-    dialog.addEventListener('hide.bs.modal', preventClosingDuringSubmit);
+    dialog.addEventListener('shown.bs.modal', handleShown);
+    dialog.addEventListener('hide.bs.modal', handleHide);
     dialog.addEventListener('hidden.bs.modal', resetForm);
     return () => {
-      dialog.removeEventListener('shown.bs.modal', focusTitle);
-      dialog.removeEventListener('hide.bs.modal', preventClosingDuringSubmit);
+      sessionRef.current = null;
+      dialog.removeEventListener('shown.bs.modal', handleShown);
+      dialog.removeEventListener('hide.bs.modal', handleHide);
       dialog.removeEventListener('hidden.bs.modal', resetForm);
     };
-  }, []);
+  }, [stop, reset]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (submittingRef.current) return;
+    const session = sessionRef.current;
+    if (!session || submittingRef.current) return;
 
     submittingRef.current = true;
     setSubmitting(true);
     setError('');
     let shouldClose = false;
+    const reportError = (message) => {
+      if (sessionRef.current === session) setError(message);
+    };
 
     try {
       const formData = new FormData(event.currentTarget);
       const blob = await camera.getBlob();
+      if (camera.hasPhoto && !blob) {
+        reportError("Impossible de préparer la photo pour l'envoi.");
+        return;
+      }
       if (blob) formData.append('cover', blob, 'cover.jpg');
 
       const response = await fetch('/api/books', { method: 'POST', body: formData });
@@ -58,15 +75,15 @@ function ShareModal({ onSuccess }) {
         onSuccess(result.book);
         shouldClose = true;
       } else {
-        setError("Le serveur a refusé l'envoi. Réessayez.");
+        reportError("Le serveur a refusé l'envoi. Réessayez.");
       }
     } catch (err) {
       console.error(err);
-      setError('Serveur injoignable. Le formulaire reste ouvert.');
+      reportError('Serveur injoignable. Le formulaire reste ouvert.');
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
-      if (shouldClose) Modal.getInstance(dialogRef.current)?.hide();
+      if (shouldClose && sessionRef.current === session) Modal.getInstance(dialogRef.current)?.hide();
     }
   };
 
@@ -76,7 +93,7 @@ function ShareModal({ onSuccess }) {
         <form className="modal-content overflow-hidden shadow-dialog" ref={formRef} onSubmit={handleSubmit}>
           <div className="modal-header">
             <h2 className="modal-title h5" id="share-modal-title">Partager un livre</h2>
-            <button className="btn-close" type="button" data-bs-dismiss="modal" aria-label="Fermer" disabled={submitting} />
+            <button className="btn-close" type="button" data-bs-dismiss="modal" aria-label="Fermer" />
           </div>
 
           <div className="modal-body">

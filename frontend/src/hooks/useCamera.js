@@ -4,13 +4,15 @@ function useCamera({ onCapture } = {}) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
+  const requestRef = useRef(null);
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [status, setStatus] = useState('idle');
   const [hasPhoto, setHasPhoto] = useState(false);
   const [error, setError] = useState('');
+  const isOpen = status === 'open' || status === 'ready';
 
-  // Coupe la caméra (voyant éteint, ressources libérées)
-  const stop = useCallback(() => {
+  const release = useCallback(() => {
+    requestRef.current = null;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
@@ -18,22 +20,49 @@ function useCamera({ onCapture } = {}) {
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
-    setIsOpen(false);
   }, []);
 
-  // Ouvre la caméra et affiche le flux dans la balise <video>
-  const open = useCallback(async () => {
+  const stop = useCallback(() => {
+    release();
+    setStatus('idle');
+  }, [release]);
+
+  const reset = useCallback(() => {
+    setHasPhoto(false);
     setError('');
+  }, []);
+
+  const open = useCallback(async () => {
+    if (requestRef.current || streamRef.current) return;
+    const request = {};
+    requestRef.current = request;
+    setStatus('opening');
+    setError('');
+
     try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error('Caméra inaccessible dans ce navigateur ou sur cette page.');
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }, // caméra arrière sur mobile
+        video: { facingMode: 'environment' },
       });
+
+      // Une demande peut se terminer après la fermeture de la modale.
+      if (requestRef.current !== request) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
       streamRef.current = stream;
       setHasPhoto(false);
-      setIsOpen(true); // la <video> est rendue, puis l'effet ci-dessous la branche
+      setStatus('open');
     } catch (err) {
-      console.error(err);
+      if (requestRef.current !== request) return;
+      setStatus('idle');
       setError("Impossible d'accéder à la caméra : " + err.message);
+    } finally {
+      if (requestRef.current === request) requestRef.current = null;
     }
   }, []);
 
@@ -44,19 +73,26 @@ function useCamera({ onCapture } = {}) {
     }
   }, [isOpen]);
 
+  const markReady = () => setStatus((current) => current === 'open' ? 'ready' : current);
+
   // Copie l'image courante de la vidéo dans le canevas
   const capture = useCallback(() => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
-    if (!video || !canvas) return;
+    const context = canvas?.getContext('2d');
+    if (!streamRef.current || !video?.videoWidth || !video.videoHeight || !context) return;
 
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
     setHasPhoto(true);
     stop();
-    if (onCapture) onCapture(canvas);
+    try {
+      onCapture?.(canvas);
+    } catch {
+      setError("La photo n'a pas pu être enregistrée localement. Elle reste disponible pour l'envoi.");
+    }
   }, [onCapture, stop]);
   
   // Convertit le canevas en fichier (Blob) pour l'envoi
@@ -69,10 +105,12 @@ function useCamera({ onCapture } = {}) {
     [hasPhoto]
   );
 
-  // Éteint la caméra si le composant est démonté
-  useEffect(() => stop, [stop]);
+  useEffect(() => release, [release]);
 
-  return { videoRef, canvasRef, isOpen, hasPhoto, error, open, capture, stop, getBlob };
+  return {
+    videoRef, canvasRef, isOpen, isOpening: status === 'opening', canCapture: status === 'ready',
+    hasPhoto, error, open, markReady, capture, stop, reset, getBlob,
+  };
 }
 
 export default useCamera;
