@@ -28,9 +28,12 @@ $input-btn-focus-color: rgba($primary, .16);
 $form-label-color: $dark;
 $form-label-font-weight: 500;
 $btn-font-weight: 500;
+$hover-transition-duration: .2s;
+$btn-transition: transform $hover-transition-duration ease, color .15s ease-in-out,
+  background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out;
 
 $navbar-dark-hover-color: $warning;
-$navbar-dark-active-color: $warning;
+$card-border-color: $border-color;
 $card-title-color: $dark;
 $card-spacer-x: 1.25rem;
 $card-spacer-y: $card-spacer-x;
@@ -47,6 +50,5 @@ $navbar-shadow: 0 .25rem 1rem rgba($dark, .12);
 $action-shadow: 0 .25rem .65rem rgba($dark, .12);
 $card-hover-shadow: 0 .75rem 1.75rem rgba($dark, .1);
 $dialog-shadow: 0 1.25rem 3rem rgba($dark, .16);
-$hover-transition-duration: .2s;
 $button-hover-offset: -1px;
 $card-hover-offset: -4px;
