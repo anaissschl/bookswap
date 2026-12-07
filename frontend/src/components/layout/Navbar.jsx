@@ -1,27 +1,31 @@
-import { Navbar as BsNavbar, Container, Nav } from 'react-bootstrap';
-import SearchBar from './SearchBar';
+import 'bootstrap/js/dist/collapse';
 import LocationItem from './LocationItem';
 
-function Navbar({ query, onQueryChange }) {
+function Navbar() {
   return (
-    <BsNavbar expand="md" bg="dark" data-bs-theme="dark">
-      <Container fluid>
-        <BsNavbar.Brand href="#">📚 BookSwap</BsNavbar.Brand>
-        <BsNavbar.Toggle aria-controls="menu" aria-label="Afficher le menu" />
+    <nav className="navbar navbar-expand-md bg-white border-bottom" aria-label="Navigation principale">
+      <div className="container">
+        <a className="navbar-brand fw-bold text-primary" href="#">BookSwap</a>
+        <button
+          className="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#menu"
+          aria-controls="menu"
+          aria-expanded="false"
+          aria-label="Menu principal"
+        >
+          <span className="navbar-toggler-icon" />
+        </button>
 
-        <BsNavbar.Collapse id="menu">
-          <SearchBar query={query} onQueryChange={onQueryChange} />
-
-          <Nav className="ms-md-auto">
-            <Nav.Link href="#">Accueil</Nav.Link>
-            <Nav.Link href="#">Mes livres</Nav.Link>
-            <Nav.Link href="#">Messages</Nav.Link>
-            <Nav.Link href="#">Profil</Nav.Link>
+        <div id="menu" className="collapse navbar-collapse">
+          <ul className="navbar-nav ms-md-auto align-items-md-center gap-md-3">
+            <li className="nav-item"><a className="nav-link" href="#catalogue">Catalogue</a></li>
             <LocationItem />
-          </Nav>
-        </BsNavbar.Collapse>
-      </Container>
-    </BsNavbar>
+          </ul>
+        </div>
+      </div>
+    </nav>
   );
 }
 

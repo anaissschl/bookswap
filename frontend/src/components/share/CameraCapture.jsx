@@ -1,42 +1,34 @@
-import { Button, Alert } from 'react-bootstrap';
-
 function CameraCapture({ camera }) {
-  const { videoRef, canvasRef, isOpen, hasPhoto, error, open, capture } = camera;
+  const { videoRef, canvasRef, status, error, open, capture } = camera;
 
   return (
     <div>
-      <p className="form-label mb-2">Photo de la couverture</p>
+      <p className="form-label mb-2">Photo de la couverture (facultative)</p>
+      {error && <p className="alert alert-danger" role="alert">{error}</p>}
 
-      {error && <Alert variant="danger">{error}</Alert>}
+      {status === 'video' ? (
+        <button className="btn btn-success" type="button" onClick={capture}>Capturer</button>
+      ) : (
+        <button className="btn btn-outline-secondary" type="button" onClick={open} disabled={status === 'opening'}>
+          {status === 'photo' ? 'Reprendre la photo' : 'Activer la caméra'}
+        </button>
+      )}
 
-      <div className="d-flex flex-wrap gap-2">
-        {!isOpen && (
-          <Button variant="outline-secondary" onClick={open}>
-            📷 {hasPhoto ? 'Reprendre la photo' : 'Prendre une photo'}
-          </Button>
-        )}
-        {isOpen && (
-          <Button variant="success" onClick={capture}>
-            📸 Capturer
-          </Button>
-        )}
-      </div>
-
-      <div className="mt-3 text-center">
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          className={`rounded ${isOpen ? '' : 'd-none'}`}
-          style={{ width: '100%', maxHeight: '50vh', objectFit: 'contain', background: '#000' }}
-        />
-        <canvas
-          ref={canvasRef}
-          className={`rounded border ${hasPhoto && !isOpen ? '' : 'd-none'}`}
-          style={{ width: '100%', height: 'auto', maxHeight: '50vh', objectFit: 'contain' }}
-        />
-      </div>
+      <video
+        ref={videoRef}
+        autoPlay
+        playsInline
+        muted
+        className="camera-preview mt-3 w-100 rounded-2 bg-dark object-fit-contain"
+        hidden={status !== 'video'}
+      />
+      <canvas
+        ref={canvasRef}
+        className="camera-preview mt-3 w-100 rounded-2 object-fit-contain"
+        role="img"
+        aria-label="Aperçu de la couverture"
+        hidden={status !== 'photo'}
+      />
     </div>
   );
 }

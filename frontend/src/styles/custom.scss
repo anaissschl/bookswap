@@ -1,134 +1,22 @@
-@import "bootstrap/scss/functions";
-
-// Palette BookSwap : verts profonds pour la confiance, ambre pour les actions.
-$primary:   #356b5b;
-$secondary: #687872;
-$success:   #3f806a;
-$info:      #6f9c9b;
-$warning:   #e6b45c;
-$danger:    #bd6258;
-$light:     #f4f6f3;
-$dark:      #203a34;
-
-// Fond et texte contrasté pour une lecture confortable.
-$body-bg:    #f7f8f6;
-$body-color: #293833;
-$border-color: #e2e8e3;
-
-// Les seuils restent cohérents avec les classes responsive déjà utilisées.
-$grid-breakpoints: (
-  xs: 0, sm: 576px, md: 679px, lg: 923px, xl: 1200px, xxl: 1400px
+@use "bootstrap/scss/bootstrap" with (
+  $primary: #254c40,
+  $warning: #f2cc87,
+  $body-bg: #f8f5ee,
+  $body-color: #25352e,
+  $border-color: #dedbd1,
+  $headings-font-family: (Georgia, serif),
+  $headings-font-weight: 700,
+  $card-bg: #fff,
+  $input-bg: #fff,
+  $input-border-color: #879187,
+  $modal-content-bg: #fff
 );
 
-// Poppins pour l'interface et une serif discrète pour les titres éditoriaux.
-$font-family-sans-serif: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-$headings-font-family:   "Merriweather", Georgia, serif;
-$headings-font-weight:   700;
-$font-size-base:         1rem;
-$line-height-base:       1.65;
-
-// Arrondis et focus harmonisés sur les champs, boutons et fenêtres modales.
-$border-radius:        .75rem;
-$border-radius-sm:     .5rem;
-$border-radius-lg:     1rem;
-$input-border-color:   #d8e1da;
-$input-focus-border-color: #7ba796;
-$input-btn-focus-box-shadow: 0 0 0 .22rem rgba($primary, .16);
-
-@import "bootstrap/scss/bootstrap";
-
-// La barre de navigation devient un bandeau sombre, lisible et légèrement surélevé.
-.navbar.bg-dark {
-  background-color: $dark !important;
-  box-shadow: 0 .25rem 1rem rgba($dark, .12);
+.book-cover {
+  width: 5rem;
+  aspect-ratio: 2 / 3;
 }
 
-.navbar-brand {
-  font-weight: 700;
-  letter-spacing: -.03em;
-}
-
-.navbar .form-control {
-  min-width: 15rem;
-}
-
-// Les liens gagnent en contraste au survol sans modifier leur comportement.
-.navbar .nav-link {
-  transition: color .2s ease, opacity .2s ease;
-
-  &:hover,
-  &:focus-visible {
-    color: $warning;
-  }
-}
-
-// Les boutons ont une interaction douce et une hiérarchie visuelle cohérente.
-.btn {
-  font-weight: 500;
-  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
-
-  &:hover {
-    transform: translateY(-1px);
-  }
-}
-
-.btn-primary,
-.btn-warning {
-  box-shadow: 0 .25rem .65rem rgba($dark, .12);
-}
-
-// Les cartes de livres sont sobres, régulières et réagissent au survol.
-.book-card {
-  transition: transform .2s ease, box-shadow .2s ease;
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 .75rem 1.75rem rgba($dark, .1) !important;
-  }
-
-  .card-img-top {
-    height: 200px;
-  }
-
-  .card-body {
-    padding: 1.25rem;
-  }
-
-  .card-title {
-    color: $dark;
-    line-height: 1.35;
-  }
-
-  .description {
-    color: #52635c;
-  }
-}
-
-// La fenêtre de partage reprend les mêmes surfaces et contours que les cartes.
-.modal-content {
-  overflow: hidden;
-  border: 1px solid $border-color;
-  border-radius: $border-radius-lg;
-  box-shadow: 0 1.25rem 3rem rgba($dark, .16);
-}
-
-.modal-header,
-.modal-footer {
-  border-color: $border-color;
-}
-
-.form-label {
-  color: $dark;
-  font-weight: 500;
-}
-
-// Sur petit écran, la recherche utilise toute la largeur disponible.
-@media (max-width: 678.98px) {
-  .navbar .form-control {
-    min-width: 0;
-  }
-
-  .navbar form[role="search"] {
-    width: 100%;
-  }
+.camera-preview {
+  max-height: 50vh;
 }

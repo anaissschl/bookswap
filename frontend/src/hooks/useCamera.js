@@ -1,78 +1,77 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-function useCamera({ onCapture } = {}) {
+function useCamera() {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
-
-  const [isOpen, setIsOpen] = useState(false);
-  const [hasPhoto, setHasPhoto] = useState(false);
+  const requestRef = useRef(0);
+  const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
 
-  // Coupe la caméra (voyant éteint, ressources libérées)
   const stop = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-    setIsOpen(false);
+    requestRef.current += 1;
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
   }, []);
 
-  // Ouvre la caméra et affiche le flux dans la balise <video>
-  const open = useCallback(async () => {
+  const reset = useCallback(() => {
+    stop();
+    if (canvasRef.current) canvasRef.current.width = 0;
+    setStatus('idle');
     setError('');
+  }, [stop]);
+
+  useEffect(() => stop, [stop]);
+
+  async function open() {
+    const request = ++requestRef.current;
+    setStatus('opening');
+    setError('');
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }, // caméra arrière sur mobile
+        video: { facingMode: 'environment' },
       });
+
+      if (request !== requestRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
       streamRef.current = stream;
-      setHasPhoto(false);
-      setIsOpen(true); // la <video> est rendue, puis l'effet ci-dessous la branche
-    } catch (err) {
-      console.error(err);
-      setError("Impossible d'accéder à la caméra : " + err.message);
+      videoRef.current.srcObject = stream;
+      setStatus('video');
+    } catch {
+      if (request === requestRef.current) {
+        setStatus(status);
+        setError('Impossible d’accéder à la caméra.');
+      }
     }
-  }, []);
+  }
 
-  // Une fois la <video> affichée, on lui attache le flux
-  useEffect(() => {
-    if (isOpen && videoRef.current && streamRef.current) {
-      videoRef.current.srcObject = streamRef.current;
-    }
-  }, [isOpen]);
-
-  // Copie l'image courante de la vidéo dans le canevas
-  const capture = useCallback(() => {
+  function capture() {
     const video = videoRef.current;
     const canvas = canvasRef.current;
-    if (!video || !canvas) return;
+    if (!video.videoWidth || !video.videoHeight) {
+      setError('Attendez que l’image de la caméra apparaisse.');
+      return;
+    }
 
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    setHasPhoto(true);
+    canvas.getContext('2d').drawImage(video, 0, 0);
     stop();
-    if (onCapture) onCapture(canvas);
-  }, [onCapture, stop]);
-  
-  // Convertit le canevas en fichier (Blob) pour l'envoi
-  const getBlob = useCallback(
-    () =>
-      new Promise((resolve) => {
-        if (!hasPhoto || !canvasRef.current) return resolve(null);
-        canvasRef.current.toBlob(resolve, 'image/jpeg', 0.85);
-      }),
-    [hasPhoto]
-  );
+    setError('');
+    setStatus('photo');
+  }
 
-  // Éteint la caméra si le composant est démonté
-  useEffect(() => stop, [stop]);
+  function getBlob() {
+    if (status !== 'photo') return null;
+    return new Promise((resolve) => canvasRef.current.toBlob(resolve, 'image/jpeg', 0.85));
+  }
 
-  return { videoRef, canvasRef, isOpen, hasPhoto, error, open, capture, stop, getBlob };
+  return { videoRef, canvasRef, status, error, open, capture, getBlob, reset };
 }
 
 export default useCamera;

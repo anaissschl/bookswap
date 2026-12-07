@@ -1,114 +1,137 @@
-import { useState } from 'react';
-import { Modal, Form, Button, Row, Col, Alert } from 'react-bootstrap';
+import { useEffect, useRef, useState } from 'react';
+import Modal from 'bootstrap/js/dist/modal';
 import useCamera from '../../hooks/useCamera';
 import CameraCapture from './CameraCapture';
 
-function ShareModal({ show, onClose, onSuccess }) {
+function ShareModal({ onSuccess }) {
+  const modalRef = useRef(null);
+  const formRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const camera = useCamera({
-  onCapture: (canvas) => localStorage.setItem('lastCoverPhoto', canvas.toDataURL('image/jpeg', 0.7)),
-});
+  const camera = useCamera();
+  const { getBlob, reset } = camera;
 
-  const handleSubmit = async (event) => {
-    event.preventDefault(); // pas de rechargement de la page
+  useEffect(() => {
+    const modal = modalRef.current;
+    const form = formRef.current;
+
+    function resetForm() {
+      form.reset();
+      reset();
+      setError('');
+    }
+
+    modal.addEventListener('hidden.bs.modal', resetForm);
+    return () => {
+      modal.removeEventListener('hidden.bs.modal', resetForm);
+      Modal.getInstance(modal)?.dispose();
+    };
+  }, [reset]);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (submitting) return;
+
+    const modal = modalRef.current;
+    const keepOpen = (event) => event.preventDefault();
+    modal.addEventListener('hide.bs.modal', keepOpen);
     setSubmitting(true);
     setError('');
 
-    // FormData : tous les champs ayant un attribut "name"
-    const formData = new FormData(event.currentTarget);
-    // Ajouter l'image du canevas, si une photo a été prise
-    const blob = await camera.getBlob();
-    if (blob) {
-    formData.append('cover', blob, 'cover.jpg');
-    }
-
+    let book;
     try {
-      const response = await fetch('/api/books', {
-        method: 'POST',
-        body: formData, // pas de Content-Type : le navigateur le gère
-      });
+      const formData = new FormData(event.currentTarget);
+      const photo = await getBlob();
+      if (photo) formData.append('cover', photo, 'cover.jpg');
+
+      const response = await fetch('/api/books', { method: 'POST', body: formData });
       const result = await response.json();
 
       if (response.ok && result.status === 'Success') {
-        onSuccess(result.book);
-        onClose(); // fermeture uniquement en cas de succès
+        book = result.book;
       } else {
-        setError("Le serveur a refusé l'envoi. Réessayez.");
+        setError("Le serveur a refusé l’envoi. Réessayez.");
       }
-    } catch (err) {
-      console.error(err);
-      setError('Serveur injoignable. Le formulaire reste ouvert.');
+    } catch {
+      setError('Impossible d’envoyer le livre. Réessayez.');
     } finally {
+      modal.removeEventListener('hide.bs.modal', keepOpen);
       setSubmitting(false);
     }
-  };
+
+    if (book) {
+      onSuccess(book);
+      Modal.getInstance(modal)?.hide();
+    }
+  }
 
   return (
-    <Modal show={show} onHide={onClose} size="lg">
-      <Form onSubmit={handleSubmit}>
-        <Modal.Header closeButton>
-          <Modal.Title as="h3" className="h5">Partager un livre</Modal.Title>
-        </Modal.Header>
+    <div
+      id="partage"
+      className="modal"
+      tabIndex={-1}
+      aria-labelledby="titre-partage"
+      aria-hidden="true"
+      ref={modalRef}
+    >
+      <div className="modal-dialog modal-lg modal-dialog-scrollable">
+        <form className="modal-content" ref={formRef} onSubmit={handleSubmit}>
+          <div className="modal-header">
+            <h2 id="titre-partage" className="modal-title fs-4">Partager un livre</h2>
+            <button
+              className="btn-close"
+              type="button"
+              data-bs-dismiss="modal"
+              aria-label="Fermer"
+              disabled={submitting}
+            />
+          </div>
 
-        <Modal.Body>
-          {error && <Alert variant="danger">{error}</Alert>}
+          <div className="modal-body">
+            {error && <p className="alert alert-danger" role="alert">{error}</p>}
 
-          <Row className="g-3">
-            <Col xs={12} md={6}>
-              <Form.Group controlId="title">
-                <Form.Label>Titre</Form.Label>
-                <Form.Control type="text" name="title" required />
-              </Form.Group>
-            </Col>
-
-            <Col xs={12} md={6}>
-              <Form.Group controlId="author">
-                <Form.Label>Auteur</Form.Label>
-                <Form.Control type="text" name="author" required />
-              </Form.Group>
-            </Col>
-
-            <Col xs={12} md={6}>
-              <Form.Group controlId="condition">
-                <Form.Label>État du livre</Form.Label>
-                <Form.Select name="condition" defaultValue="bon">
+            <fieldset className="row g-3" disabled={submitting}>
+              <div className="col-md-6">
+                <label className="form-label" htmlFor="title">Titre</label>
+                <input className="form-control" id="title" name="title" required />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label" htmlFor="author">Auteur</label>
+                <input className="form-control" id="author" name="author" required />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label" htmlFor="condition">État du livre</label>
+                <select className="form-select" id="condition" name="condition" defaultValue="bon">
                   <option value="neuf">Comme neuf</option>
                   <option value="bon">Bon état</option>
                   <option value="use">Usé</option>
-                </Form.Select>
-              </Form.Group>
-            </Col>
-
-            <Col xs={12} md={6}>
-              <Form.Group controlId="year">
-                <Form.Label>Année de publication</Form.Label>
-                <Form.Control type="number" name="year" min="1000" max="2100" />
-              </Form.Group>
-            </Col>
-
-            <Col xs={12}>
-              <Form.Group controlId="description">
-                <Form.Label>Description</Form.Label>
-                <Form.Control as="textarea" name="description" rows={3} />
-              </Form.Group>
-            </Col>
-            <Col xs={12}>
+                </select>
+              </div>
+              <div className="col-md-6">
+                <label className="form-label" htmlFor="year">Année de publication</label>
+                <input className="form-control" id="year" name="year" type="number" min="1000" max="2100" />
+              </div>
+              <div className="col-12">
+                <label className="form-label" htmlFor="description">Description</label>
+                <textarea className="form-control" id="description" name="description" rows={3} />
+              </div>
+              <div className="col-12">
                 <CameraCapture camera={camera} />
-            </Col>
-          </Row>
-        </Modal.Body>
+              </div>
+            </fieldset>
+          </div>
 
-        <Modal.Footer>
-          <Button variant="secondary" onClick={onClose} disabled={submitting}>
-            Annuler
-          </Button>
-          <Button variant="primary" type="submit" disabled={submitting}>
-            {submitting ? 'Envoi…' : 'Partager'}
-          </Button>
-        </Modal.Footer>
-      </Form>
-    </Modal>
+          <div className="modal-footer">
+            <button className="btn btn-outline-secondary" type="button" data-bs-dismiss="modal" disabled={submitting}>
+              Annuler
+            </button>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting ? 'Envoi…' : 'Partager'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 }
 

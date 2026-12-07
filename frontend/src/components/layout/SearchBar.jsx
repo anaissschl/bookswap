@@ -1,22 +1,16 @@
-import { Form, Button } from 'react-bootstrap';
-
 function SearchBar({ query, onQueryChange }) {
-  const handleSubmit = (event) => {
-    event.preventDefault(); // la recherche est déjà appliquée à la frappe
-  };
-
   return (
-    <Form className="d-flex my-2 my-md-0 mx-md-3" role="search" onSubmit={handleSubmit}>
-      <Form.Control
+    <form role="search" onSubmit={(event) => event.preventDefault()}>
+      <label className="form-label" htmlFor="recherche">Rechercher un livre</label>
+      <input
+        id="recherche"
+        className="form-control"
         type="search"
-        placeholder="Rechercher par titre ou auteur..."
-        aria-label="Rechercher par titre ou auteur"
-        className="me-2"
+        placeholder="Titre ou auteur"
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
       />
-      <Button variant="warning" type="submit" aria-label="Rechercher">🔍</Button>
-    </Form>
+    </form>
   );
 }
 
