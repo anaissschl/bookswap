@@ -1,3 +1,4 @@
+import { fetch as expoFetch } from 'expo/fetch';
 import { Platform } from 'react-native';
 
 import type { Book, BookDraft, Cover } from '@/models/book';
@@ -26,18 +27,18 @@ export async function shareBook(draft: BookDraft, cover: Cover | null): Promise<
   for (const [name, value] of Object.entries(draft)) data.append(name, value);
 
   if (cover) {
-    const name = `cover.${cover.format}`;
     if (Platform.OS === 'web') {
       const image = await fetch(coverUri(cover));
-      data.append('cover', await image.blob(), name);
+      data.append('cover', await image.blob(), `cover.${cover.format}`);
     } else {
-      // Le FormData natif accepte un fichier par URI, contrairement au type DOM.
-      const file = { uri: cover.uri, name, type: cover.format === 'png' ? 'image/png' : 'image/jpeg' };
-      data.append('cover', file as unknown as Blob);
+      const { File } = await import('expo-file-system');
+      const file = new File(cover.uri);
+      if (!file.exists) throw new Error('La photo est introuvable. Reprenez-la avant de partager.');
+      data.append('cover', file);
     }
   }
 
-  const response = await fetch(booksUrl, { method: 'POST', body: data });
+  const response = await expoFetch(booksUrl, { method: 'POST', body: data });
   if (response.status === 413) throw new Error('La couverture dépasse 5 Mio. Reprenez la photo ou partagez sans couverture.');
 
   const result = await response.json().catch(() => null);

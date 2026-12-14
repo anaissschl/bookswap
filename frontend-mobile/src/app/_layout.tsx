@@ -9,7 +9,7 @@ export default function RootLayout() {
     <CatalogueProvider>
       <StatusBar style="light" />
       <Stack screenOptions={{ headerStyle: { backgroundColor: colors.primary }, headerTintColor: colors.white, contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Screen name="index" options={{ title: 'BookSwap' }} />
+        <Stack.Screen name="index" options={{ title: 'BookSwap', headerShown: false }} />
         <Stack.Screen name="share" options={{ title: 'Partager un livre', presentation: 'modal' }} />
       </Stack>
     </CatalogueProvider>

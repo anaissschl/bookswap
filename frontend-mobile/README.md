@@ -14,10 +14,11 @@ Le projet conserve la configuration Expo Router et remplace les écrans de démo
 | --- | --- |
 | `src/app/_layout.tsx` | Configure la pile Expo Router, le catalogue partagé entre les écrans et la modale de partage. |
 | `src/app/index.tsx` | Catalogue, recherche par titre ou auteur, localisation et accès au partage. Le catalogue se recharge au retour sur cet écran et par geste de rafraîchissement sur mobile. |
+| `src/components/navbar.tsx` | Navbar inspirée de la version Bootstrap. Le menu est repliable sous 768 dp et visible au-delà. Accueil et Catalogue défilent vers leurs sections. Mes livres, Messages et Profil restent des liens de présentation. |
 | `src/app/share.tsx` | Formulaire, validation et envoi. Un échec conserve le formulaire. Un succès ajoute le livre au catalogue et ramène au premier écran. |
 | `src/components/` | Boutons, cartes et contrôles de caméra réutilisés dans les écrans. |
 | `src/models/book.ts` | Types des livres, choix d’état et recherche insensible aux accents et à la casse. |
-| `src/services/books.ts` | Adresse de l’API, lecture du catalogue et envoi multipart. Une couverture est envoyée par URI sur mobile et convertie en `Blob` sur le web. |
+| `src/services/books.ts` | Adresse de l’API, lecture du catalogue et envoi multipart avec `expo/fetch`. Sur mobile, `expo-file-system` ouvre la couverture comme `File` à partir de son URI. Sur le web, l’image est convertie en `Blob`. |
 | `src/state/catalogue.tsx` | États du catalogue, du filtre et du message de confirmation. Protège contre une réponse de lecture tardive. |
 | `src/hooks/use-location-label.ts` | Demande la position au premier plan, géocode avec BigDataCloud et garde le libellé en cache pendant 24 h. |
 | `src/services/location-cache.*` | Utilise le stockage privé Expo FileSystem sur mobile et `localStorage` sur le web. |
@@ -75,7 +76,7 @@ Pour héberger Expo Web sur une autre origine, renseigner `EXPO_PUBLIC_API_URL` 
 
 ## 4. Démonstration et vérifications
 
-1. Ouvrir le site Vite et l’application Expo. Chercher `etranger` dans le catalogue.
+1. Ouvrir le site Vite et l’application Expo. Tester le menu sous et au-dessus de 768, puis chercher `etranger` dans le catalogue. Les cartes passent à deux colonnes à 768 et à trois à 992.
 2. Depuis Expo, partager un livre avec ou sans couverture. Vérifier le retour au catalogue et le message de succès.
 3. Recharger le site Vite et vérifier que le même livre apparaît. Partager un deuxième livre sur Vite et rafraîchir le catalogue Expo.
 4. Sur un appareil avec caméra, ouvrir puis retourner la caméra, capturer une couverture et vérifier son aperçu. Refuser une permission pour vérifier que le reste du formulaire fonctionne.
