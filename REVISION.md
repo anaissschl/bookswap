@@ -1,5 +1,7 @@
 # BookSwap · Guide de révision
 
+Ce document détaille le site React/Vite. L’application native et son lancement sont présentés dans le [guide Expo](frontend-mobile/README.md).
+
 BookSwap permet de consulter les livres proposés à l’échange, de les rechercher par titre ou auteur et d’ajouter une annonce avec une photo facultative. L’application affiche aussi une localisation approximative dans le menu, avec l’autorisation de l’utilisateur.
 
 ## 1. Lancer le projet
@@ -52,7 +54,7 @@ flowchart LR
 | [`frontend/index.html`](frontend/index.html) | Le titre de l’onglet, la langue française, la balise `viewport` pour les écrans mobiles et le point de montage de React. |
 | [`frontend/src/main.jsx`](frontend/src/main.jsx) | Le chargement des styles et le démarrage de React. |
 | [`frontend/src/App.jsx`](frontend/src/App.jsx) | L’état du catalogue et de la recherche, le filtrage ainsi que l’ajout d’une annonce. |
-| [`frontend/src/data/books.js`](frontend/src/data/books.js) | Les six livres de démonstration. Chaque objet contient `id`, `title`, `author`, `description` et `image`. |
+| [`shared/books.json`](shared/books.json) | Les six livres de démonstration qui initialisent le catalogue commun. |
 | [`frontend/src/components/books/BookGrid.jsx`](frontend/src/components/books/BookGrid.jsx) | La grille Bootstrap, la boucle sur les livres et le message quand aucun livre ne correspond. |
 | [`frontend/src/components/books/BookCard.jsx`](frontend/src/components/books/BookCard.jsx) | La couverture, le titre, l’auteur et la description d’un livre. |
 | [`frontend/src/components/layout/Navbar.jsx`](frontend/src/components/layout/Navbar.jsx) | Le lien vers le catalogue et le menu repliable Bootstrap. |
@@ -70,7 +72,7 @@ flowchart LR
 
 ## 4. Catalogue et recherche
 
-1. Dans `App`, `useState(initialBooks)` initialise la liste `books`. `useState('')` initialise `query`, le texte de recherche.
+1. Dans `App`, `useState(initialBooks)` initialise la liste `books`. Au montage, `GET /api/books` charge le catalogue partagé. `useState('')` initialise `query`, le texte de recherche.
 2. Le champ de `SearchBar` reçoit `value={query}`. À chaque saisie, `onChange` transmet la nouvelle valeur à `setQuery`, passée par la prop `onQueryChange`. Le formulaire annule son envoi par défaut pour que la touche Entrée laisse la page ouverte.
 3. `normalizeSearchText` sépare les lettres et les accents avec `normalize('NFD')`, retire les marques d’accent, convertit en minuscules et enlève les espaces en début et fin de chaîne. La requête `ETRANGER` peut donc retrouver `L’Étranger`.
 4. `App` applique `filter` sur `books`. Pour chaque livre, il compare la requête normalisée au titre et à l’auteur réunis avec `includes`. Quand le champ est vide, la comparaison retient tous les livres.
@@ -95,7 +97,7 @@ Une **prop** passe une donnée ou une fonction du parent à l’enfant. Ici, `Ap
 3. `handleBookShared` ajoute le livre en tête de liste avec `setBooks((current) => [newBook, ...current])`. La recherche est vidée pour que la nouvelle carte soit visible. Un message confirme l’ajout.
 4. À la fermeture, l’événement `hidden.bs.modal` déclenche `resetForm`, qui vide les champs, efface l’erreur et réinitialise la caméra. En cas d’erreur d’envoi, la fenêtre reste ouverte avec les champs remplis pour permettre une nouvelle tentative.
 
-Le catalogue est une démonstration en mémoire. Au rechargement, `App` repart des six livres de `books.js`. Les images de remplacement dépendent de la connexion à leur hébergeur.
+Express conserve les livres publiés en mémoire et les renvoie à Vite et Expo via `GET /api/books`. Au redémarrage d’Express, le catalogue revient aux six livres de `shared/books.json`. Les images de remplacement dépendent de la connexion à leur hébergeur.
 
 ## 6. Caméra et localisation
 

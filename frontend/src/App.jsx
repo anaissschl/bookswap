@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import initialBooks from './data/books';
+import { useEffect, useState } from 'react';
+import initialBooks from '../../shared/books.json';
 import { normalizeSearchText } from './utils/text';
 import Navbar from './components/layout/Navbar';
 import BookGrid from './components/books/BookGrid';
@@ -10,6 +10,34 @@ function App() {
   const [books, setBooks] = useState(initialBooks);
   const [query, setQuery] = useState('');
   const [message, setMessage] = useState('');
+  const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    const request = new AbortController();
+
+    async function loadBooks() {
+      try {
+        const response = await fetch('/api/books', { signal: request.signal });
+        if (!response.ok) throw new Error('Catalogue indisponible');
+        const result = await response.json();
+        if (result.status !== 'Success' || !Array.isArray(result.books)) {
+          throw new Error('Catalogue invalide');
+        }
+        if (request.signal.aborted) return;
+
+        const receivedIds = new Set(result.books.map((book) => book.id));
+        setBooks((current) => [
+          ...current.filter((book) => !receivedIds.has(book.id)),
+          ...result.books,
+        ]);
+      } catch {
+        if (!request.signal.aborted) setLoadError('Catalogue partagé indisponible. Les livres de démonstration restent visibles.');
+      }
+    }
+
+    void loadBooks();
+    return () => request.abort();
+  }, []);
 
   const normalizedQuery = normalizeSearchText(query);
   const filteredBooks = books.filter((book) =>
@@ -17,7 +45,7 @@ function App() {
   );
 
   const handleBookShared = (newBook) => {
-    setBooks((current) => [newBook, ...current]);
+    setBooks((current) => [newBook, ...current.filter((book) => book.id !== newBook.id)]);
     setQuery('');
     setMessage(`« ${newBook.title} » a été partagé.`);
   };
@@ -56,6 +84,7 @@ function App() {
             </div>
           </div>
 
+          {loadError && <p className="alert alert-warning" role="status">{loadError}</p>}
           {message && <p className="alert alert-success text-break" role="status">{message}</p>}
           <BookGrid books={filteredBooks} />
         </section>

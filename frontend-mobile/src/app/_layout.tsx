@@ -1,18 +1,17 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { colors } from '@/constants/bookswap';
+import { CatalogueProvider } from '@/state/catalogue';
 
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <CatalogueProvider>
+      <StatusBar style="light" />
+      <Stack screenOptions={{ headerStyle: { backgroundColor: colors.primary }, headerTintColor: colors.white, contentStyle: { backgroundColor: colors.background } }}>
+        <Stack.Screen name="index" options={{ title: 'BookSwap' }} />
+        <Stack.Screen name="share" options={{ title: 'Partager un livre', presentation: 'modal' }} />
+      </Stack>
+    </CatalogueProvider>
   );
 }
