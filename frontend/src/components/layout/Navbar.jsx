@@ -20,7 +20,37 @@ function Navbar() {
 
         <div id="menu" className="collapse navbar-collapse">
           <ul className="navbar-nav ms-md-auto align-items-md-center gap-md-3">
-            <li className="nav-item"><a className="nav-link" href="#catalogue">Catalogue</a></li>
+
+            <li className="nav-item">
+              <a className="nav-link" href="#accueil">
+                Accueil
+              </a>
+            </li>
+
+            <li className="nav-item">
+              <a className="nav-link" href="#catalogue">
+                Catalogue
+              </a>
+            </li>
+
+            <li className="nav-item">
+              <a className="nav-link" href="#mes-livres">
+                Mes livres
+              </a>
+            </li>
+
+            <li className="nav-item">
+              <a className="nav-link" href="#messages">
+                Messages
+              </a>
+            </li>
+
+            <li className="nav-item">
+              <a className="nav-link" href="#profil">
+                Profil
+              </a>
+            </li>
+
             <LocationItem />
           </ul>
         </div>

@@ -3,7 +3,7 @@ import BookCard from './BookCard';
 function BookGrid({ books }) {
   if (books.length === 0) {
     return (
-      <p className="py-4 text-center text-body-secondary" role="status">
+      <p className="py-4 text-center text-body-secondary">
         Aucun livre ne correspond à votre recherche.
       </p>
     );

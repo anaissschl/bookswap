@@ -5,7 +5,7 @@ function LocationItem() {
 
   return (
     <li className="nav-item">
-      <span className="nav-link small" aria-live="polite">
+      <span className="nav-link small">
         {loading ? '📍 Localisation…' : label}
       </span>
     </li>
