@@ -15,6 +15,7 @@ Le projet conserve la configuration Expo Router et remplace les écrans de démo
 | `src/app/_layout.tsx` | Configure la pile Expo Router, le catalogue partagé entre les écrans et la modale de partage. |
 | `src/app/index.tsx` | Catalogue, recherche par titre ou auteur, localisation et accès au partage. Le catalogue se recharge au retour sur cet écran et par geste de rafraîchissement sur mobile. |
 | `src/components/navbar.tsx` | Navbar inspirée de la version Bootstrap. Le menu est repliable sous 768 dp et visible au-delà. Accueil et Catalogue défilent vers leurs sections. Mes livres, Messages et Profil restent des liens de présentation. |
+| `src/components/BookGrid.tsx` | Gère la `FlatList`, les colonnes, le rendu des cartes et le rafraîchissement. L’écran fournit les livres filtrés et le contenu d’en-tête. |
 | `src/app/share.tsx` | Formulaire, validation et envoi. Un échec conserve le formulaire. Un succès ajoute le livre au catalogue et ramène au premier écran. |
 | `src/components/` | Boutons, cartes et contrôles de caméra réutilisés dans les écrans. |
 | `src/models/book.ts` | Types des livres, choix d’état et recherche insensible aux accents et à la casse. |

@@ -57,8 +57,8 @@ export default function ShareScreen() {
       setError('Indiquez le titre et l’auteur du livre.');
       return;
     }
-    if (year && (!/^\d{4}$/.test(year) || Number(year) < 1000 || Number(year) > 2100)) {
-      setError('Indiquez une année comprise entre 1000 et 2100.');
+    if (year && (!/^\d{4}$/.test(year) || Number(year) < 1000 || Number(year) > 2026)) {
+      setError('Indiquez une année comprise entre 1000 et 2026.');
       return;
     }
 
